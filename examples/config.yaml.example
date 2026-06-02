@@ -1,0 +1,23 @@
+# WhatsApp Agent Configuration
+# Copy this file to config.yaml and fill in your credentials.
+
+# Required: WhatsApp Business phone number ID
+phone_number_id: "YOUR_PHONE_NUMBER_ID"
+
+# Required: Permanent access token from Meta Business Platform
+access_token: "YOUR_ACCESS_TOKEN"
+
+# Optional: API version (default: v18.0)
+api_version: "v18.0"
+
+# Optional: HTTP request timeout in seconds (default: 30)
+timeout: 30
+
+# Optional: Webhook verification token
+verify_token: "your-verify-token"
+
+# Optional: App secret for webhook signature verification
+app_secret: "your-app-secret"
+
+# Optional: Default recipient for testing
+default_recipient: "1234567890"
