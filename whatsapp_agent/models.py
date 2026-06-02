@@ -6,7 +6,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class MessageType(str, Enum):
@@ -59,14 +59,12 @@ class MediaObject(BaseModel):
     caption: Optional[str] = Field(default=None, description="Media caption")
     filename: Optional[str] = Field(default=None, description="Document filename")
 
-    @field_validator("id")
-    @classmethod
-    def check_id_or_link(cls, v: Optional[str], info: Any) -> Optional[str]:
+    @model_validator(mode="after")
+    def check_id_or_link(self) -> "MediaObject":
         """Ensure either id or link is provided."""
-        values = info.data
-        if not v and not values.get("link"):
+        if not self.id and not self.link:
             raise ValueError("Either 'id' or 'link' must be provided")
-        return v
+        return self
 
 
 class LocationObject(BaseModel):
@@ -201,12 +199,11 @@ class SendMessageRequest(BaseModel):
     template: Optional[MessageTemplate] = None
     context: Optional[Dict[str, str]] = Field(default=None, description="Reply context")
 
-    @field_validator("type")
-    @classmethod
-    def type_must_match_content(cls, v: Optional[MessageType], info: Any) -> Optional[MessageType]:
+    @model_validator(mode="after")
+    def type_must_match_content(self) -> "SendMessageRequest":
         """Validate that content matches declared type."""
-        if v is None:
-            return v
+        if self.type is None:
+            return self
         type_to_field = {
             MessageType.TEXT: "text",
             MessageType.IMAGE: "image",
@@ -218,10 +215,10 @@ class SendMessageRequest(BaseModel):
             MessageType.INTERACTIVE: "interactive",
             MessageType.TEMPLATE: "template",
         }
-        expected_field = type_to_field.get(v)
-        if expected_field and info.data.get(expected_field) is None:
-            raise ValueError(f"Field '{expected_field}' is required when type='{v.value}'")
-        return v
+        expected_field = type_to_field.get(self.type)
+        if expected_field and getattr(self, expected_field, None) is None:
+            raise ValueError(f"Field '{expected_field}' is required when type='{self.type.value}'")
+        return self
 
 
 class SendMessageResponse(BaseModel):
